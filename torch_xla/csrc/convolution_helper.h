@@ -248,13 +248,15 @@ tsl::Status ConvBackpropComputeDimensionsV2(
 tsl::StatusOr<xla::XlaOp> MakeXlaBackpropInputConvOp(
     std::string_view type_string, const xla::Shape& input_shape,
     xla::XlaOp filter, xla::XlaOp out_backprop, const ConvOpAttrs& attrs,
-    xla::XlaOp* input_sizes = nullptr);
+    xla::XlaOp* input_sizes = nullptr,
+    const xla::PrecisionConfig* precision_config = nullptr);
 
 // Wrapper for ConvGeneralDilated with checking dims.
 tsl::StatusOr<xla::XlaOp> MakeXlaBackpropFilterConvOp(
     std::string_view type_string, xla::XlaOp activations,
     const xla::Shape& filter_shape, xla::XlaOp gradients,
-    const ConvOpAttrs& attrs);
+    const ConvOpAttrs& attrs,
+    const xla::PrecisionConfig* precision_config = nullptr);
 
 // -------------Convolution Helper Function End-------------------------
 

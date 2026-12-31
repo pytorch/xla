@@ -219,10 +219,13 @@ xla::XlaOp BuildConvBackwardInput(xla::XlaOp grad_output, xla::XlaOp kernel,
       MakeConvOpAttrs(spatial_stride, spatial_padding, spatial_dilation, false);
   xla::XlaOp kernel_transposed = xla::Transpose(
       kernel, FilterTransposePermutation(input_shape.dimensions_size()));
-  XLA_ASSIGN_OR_THROW(xla::XlaOp conv_backward_input,
-                      MakeXlaBackpropInputConvOp("conv_backward_input",
-                                                 input_shape, kernel_transposed,
-                                                 grad_output, conv_op_attrs));
+  xla::PrecisionConfig precision_config =
+      XlaHelpers::BuildPrecisionConfig(XlaHelpers::mat_mul_precision());
+  XLA_ASSIGN_OR_THROW(
+      xla::XlaOp conv_backward_input,
+      MakeXlaBackpropInputConvOp("conv_backward_input", input_shape,
+                                 kernel_transposed, grad_output, conv_op_attrs,
+                                 /*input_sizes=*/nullptr, &precision_config));
   return conv_backward_input;
 }
 
@@ -241,10 +244,13 @@ xla::XlaOp BuildConvBackwardWeight(xla::XlaOp grad_output, xla::XlaOp input,
       xla::InversePermutation(transpose_permutation);
   xla::Shape transposed_weight_shape =
       xla::ShapeUtil::PermuteDimensions(transpose_permutation, kernel_shape);
-  XLA_ASSIGN_OR_THROW(xla::XlaOp conv_backward_weight,
-                      MakeXlaBackpropFilterConvOp("conv_backward_weight", input,
-                                                  transposed_weight_shape,
-                                                  grad_output, conv_op_attrs));
+  xla::PrecisionConfig precision_config =
+      XlaHelpers::BuildPrecisionConfig(XlaHelpers::mat_mul_precision());
+  XLA_ASSIGN_OR_THROW(
+      xla::XlaOp conv_backward_weight,
+      MakeXlaBackpropFilterConvOp("conv_backward_weight", input,
+                                  transposed_weight_shape, grad_output,
+                                  conv_op_attrs, &precision_config));
 
   // Reorder the dimensions of the filter gradient to match the NCHW convention
   // of PyTorch. The original result of the convolution has the spatial and
