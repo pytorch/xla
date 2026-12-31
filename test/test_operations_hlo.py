@@ -83,6 +83,38 @@ class TestOperationsHlo(unittest.TestCase):
     # Check that the output is upcasted to float32
     assert 'f32' in hlo_text
 
+  def test_conv_transpose_and_backward_mat_mul_precision(self):
+    prev_precision = torch_xla._XLAC._xla_get_mat_mul_precision()
+    try:
+      for precision, expect_highest in [('highest', True), ('default', False)]:
+        torch_xla._XLAC._xla_set_mat_mul_precision(precision)
+
+        for layer, inp in [
+            (torch.nn.ConvTranspose2d(2, 2, 2,
+                                      stride=2), torch.rand(1, 2, 4, 4)),
+            (torch.nn.ConvTranspose3d(2, 2, 2,
+                                      stride=2), torch.rand(1, 2, 4, 4, 4)),
+        ]:
+          layer = layer.to('xla')
+          out = layer(inp.to('xla'))
+          hlo_text = torch_xla._XLAC._get_xla_tensors_hlo([out])
+          if expect_highest:
+            assert 'operand_precision={highest,highest}' in hlo_text
+          else:
+            assert 'operand_precision={highest,highest}' not in hlo_text
+
+        conv = torch.nn.Conv3d(2, 2, 3, padding=1).to('xla')
+        x = torch.rand(1, 2, 4, 4, 4, device='xla', requires_grad=True)
+        conv(x).sum().backward()
+        hlo_bwd = torch_xla._XLAC._get_xla_tensors_hlo(
+            [x.grad, conv.weight.grad])
+        if expect_highest:
+          assert 'operand_precision={highest,highest}' in hlo_bwd
+        else:
+          assert 'operand_precision={highest,highest}' not in hlo_bwd
+    finally:
+      torch_xla._XLAC._xla_set_mat_mul_precision(prev_precision)
+
 
 if __name__ == '__main__':
   torch.set_default_dtype(torch.float32)
