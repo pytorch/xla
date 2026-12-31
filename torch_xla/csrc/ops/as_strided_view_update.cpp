@@ -1,5 +1,7 @@
 #include "torch_xla/csrc/ops/as_strided_view_update.h"
 
+#include "xla/shape_util.h"
+
 #include "torch_xla/csrc/data_ops.h"
 #include "torch_xla/csrc/helpers.h"
 #include "torch_xla/csrc/lowering_context.h"
@@ -9,7 +11,6 @@
 #include "torch_xla/csrc/shape_helper.h"
 #include "torch_xla/csrc/tensor_util.h"
 #include "torch_xla/csrc/torch_util.h"
-#include "xla/shape_util.h"
 
 namespace torch_xla {
 namespace {
@@ -23,8 +24,7 @@ xla::XlaOp LowerAsStridedViewUpdate(xla::XlaOp target, xla::XlaOp input,
   int64_t slice_size = torch_xla::runtime::util::Multiply<int64_t>(size);
   XLA_CHECK_LE(storage_offset + input_element_count, slice_size);
 
-  std::vector<int64_t> permutation =
-      AsStrided::GetArrayStridePermutation(stride, input_shape.dimensions());
+  std::vector<int64_t> permutation = GetDescendingOrderPermutation(stride);
   xla::XlaOp transposed_input = xla::IsIdentityPermutation(permutation)
                                     ? input
                                     : xla::Transpose(input, permutation);

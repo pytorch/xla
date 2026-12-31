@@ -1,15 +1,16 @@
 #ifndef XLA_TORCH_XLA_CSRC_ATEN_XLA_BRIDGE_H_
 #define XLA_TORCH_XLA_CSRC_ATEN_XLA_BRIDGE_H_
 
+#include <vector>
+
 #include <ATen/Device.h>
 #include <ATen/Functions.h>
 #include <ATen/Tensor.h>
 
-#include <vector>
-
 #include "absl/base/nullability.h"
 #include "absl/status/statusor.h"
 #include "absl/types/span.h"
+
 #include "torch_xla/csrc/device.h"
 #include "torch_xla/csrc/tensor.h"
 
@@ -29,11 +30,12 @@ namespace bridge {
 // A StatusOr type fulfills only (2), so we can't use it there. In order
 // to do so, we have to change upstream accordingly.
 //
-ABSL_DEPRECATED(
+[[deprecated(
     "Use GetXlaTensor(), instead. "
     "This function returns an null-initialized `XLATensorPtr`, instead of "
-    "propagating errors with StatusOr values.")
-XLATensorPtr TryGetXlaTensor(const at::Tensor& tensor);
+    "propagating errors with StatusOr values.")]]  //
+XLATensorPtr
+TryGetXlaTensor(const at::Tensor& tensor);
 
 // Retrieves the underlying `XLATensorPtr` from `tensor`.
 //
@@ -143,7 +145,11 @@ c10::Device XlaDeviceToAtenDevice(const torch::lazy::BackendDevice& device);
 
 std::string ToXlaString(const c10::Device& device);
 
-const torch::lazy::BackendDevice* GetDefaultDevice();
+// Returns the default `BackendDevice`.
+// This function returns an error if the `ComputationClient` wasn't correctly
+// initialized.
+const absl::StatusOr<torch::lazy::BackendDevice * absl_nonnull>&
+GetDefaultDevice();
 
 c10::Device AtenDefaultDevice();
 

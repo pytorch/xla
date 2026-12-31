@@ -5,6 +5,8 @@ PyTorch/XLA documentation
 ``torch_xla`` is a Python package that implements \
 `XLA <https://openxla.org/xla>`_ as a backend for PyTorch.
 
+4/22/2026: To read more on our TorchTPU announcement see our latest blog post <https://developers.googleblog.com/torchtpu-running-pytorch-natively-on-tpus-at-google-scale/>. Once TorchTPU is public it will replace PyTorch/XLA. 
+
 +------------------------------------------------+------------------------------------------------+------------------------------------------------+
 | **Familiar APIs**                              | **High Performance**                           | **Cost Efficient**                             |
 |                                                |                                                |                                                |
@@ -39,9 +41,6 @@ Tutorials
    learn/pytorch-on-xla-devices
    learn/xla-overview
    learn/xla-quickstart
-   learn/xla-examples
-   learn/xla-profiling
-   learn/xla-advanced
 
 .. toctree::
    :glob:
@@ -49,8 +48,9 @@ Tutorials
    :caption: Distributed Training on TPU
 
    accelerators/tpu
+   learn/migration-to-xla-on-tpus
    tutorials/precision_tutorial
-   perf/spmd_basic      
+   perf/spmd_basic
    perf/spmd_advanced
    perf/spmd_distributed_checkpoint
    features/torch_distributed
@@ -90,7 +90,6 @@ Tutorials
    :caption: Training on GPU
 
    accelerators/gpu
-   features/triton
    perf/spmd_gpu
 
 .. toctree::

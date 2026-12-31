@@ -1,9 +1,5 @@
 #include "torch_xla/csrc/debug_util.h"
 
-#include <torch/csrc/lazy/core/hash.h>
-#include <torch/csrc/lazy/core/unique.h>
-#include <torch/csrc/lazy/python/python_util.h>
-
 #include <fstream>
 #include <iostream>
 #include <mutex>
@@ -11,8 +7,13 @@
 #include <sstream>
 #include <unordered_set>
 
+#include <torch/csrc/lazy/core/hash.h>
+#include <torch/csrc/lazy/core/unique.h>
+#include <torch/csrc/lazy/python/python_util.h>
+
 #include "absl/memory/memory.h"
 #include "absl/strings/str_split.h"
+
 #include "torch_xla/csrc/aten_xla_bridge.h"
 #include "torch_xla/csrc/device.h"
 #include "torch_xla/csrc/ir.h"
@@ -450,9 +451,9 @@ void DebugUtil::post_compilation_analysis(
   // This can be used to verify the hash of the underlying computation proto.
   // Note that for UserComputation computations, the protobuf is factored in
   // the graph hash.
-  std::string serialized_computation =
-      GetValueOrThrow(runtime::util::GetDeterministicSerializedModuleProto(
-          computation->computation().proto()));
+  XLA_ASSIGN_OR_THROW(std::string serialized_computation,
+                      runtime::util::GetDeterministicSerializedModuleProto(
+                          computation->computation().proto()));
   ss << "\n"
      << "Computation hash: "
      << torch::lazy::HashToString(torch::lazy::Hash(serialized_computation))

@@ -2,9 +2,10 @@
 #define XLA_CLIENT_DEBUG_MACROS_H_
 
 #include "absl/status/status.h"
-#include "torch_xla/csrc/runtime/tf_logging.h"
 #include "tsl/platform/stacktrace.h"
 #include "tsl/platform/statusor.h"
+
+#include "torch_xla/csrc/runtime/tf_logging.h"
 
 // DEPRECATED
 // ==========
@@ -28,7 +29,6 @@
 // unnecessary or undesirable.
 #define XLA_ERROR() TF_ERROR_STREAM()
 #define XLA_CHECK(c) TF_CHECK(c)
-#define XLA_CHECK_OK(c) TF_CHECK_OK(c)
 #define XLA_CHECK_EQ(a, b) TF_CHECK_EQ(a, b)
 #define XLA_CHECK_NE(a, b) TF_CHECK_NE(a, b)
 #define XLA_CHECK_LE(a, b) TF_CHECK_LE(a, b)

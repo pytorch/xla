@@ -1,19 +1,20 @@
 #ifndef XLA_CLIENT_TENSOR_SOURCE_H_
 #define XLA_CLIENT_TENSOR_SOURCE_H_
 
-#include <ATen/Tensor.h>
-#include <torch/csrc/lazy/core/metrics.h>
-
 #include <string>
 #include <utility>
 #include <vector>
 
-#include "torch_xla/csrc/dtype.h"
-#include "torch_xla/csrc/runtime/debug_macros.h"
-#include "torch_xla/csrc/status.h"
+#include <ATen/Tensor.h>
+#include <torch/csrc/lazy/core/metrics.h>
+
 #include "xla/literal.h"
 #include "xla/shape.h"
 #include "xla/shape_util.h"
+
+#include "torch_xla/csrc/dtype.h"
+#include "torch_xla/csrc/runtime/debug_macros.h"
+#include "torch_xla/csrc/status.h"
 
 namespace torch_xla {
 namespace runtime {
@@ -31,7 +32,7 @@ class TensorSource {
 
   virtual std::vector<int64_t> byte_strides() const {
     std::vector<int64_t> byte_strides(shape().dimensions_size());
-    MaybeThrow(
+    XLA_THROW_IF_ERROR(
         xla::ShapeUtil::ByteStrides(shape(), absl::MakeSpan(byte_strides)));
     return byte_strides;
   }

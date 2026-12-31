@@ -5,9 +5,10 @@
 
 #include "absl/types/optional.h"
 #include "absl/types/span.h"
-#include "torch_xla/csrc/device.h"
 #include "xla/hlo/builder/xla_builder.h"
 #include "xla/hlo/ir/hlo_sharding.h"
+
+#include "torch_xla/csrc/device.h"
 
 namespace torch_xla {
 
@@ -161,10 +162,6 @@ std::vector<xla::XlaOp> BuildTpuCustomCall(
 
 xla::XlaOp BuildNms(xla::XlaOp boxes, xla::XlaOp scores,
                     xla::XlaOp iou_threshold);
-
-std::vector<xla::XlaOp> BuildGpuCustomCall(
-    const std::vector<xla::XlaOp>& inputs, const xla::Shape& output_shape,
-    const std::string& payload);
 
 }  // namespace torch_xla
 

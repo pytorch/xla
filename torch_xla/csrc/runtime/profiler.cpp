@@ -1,8 +1,9 @@
 #include "torch_xla/csrc/runtime/profiler.h"
 
+#include <variant>
+
 #include "absl/container/flat_hash_map.h"
 #include "absl/status/status.h"
-#include "torch_xla/csrc/runtime/tf_logging.h"
 #include "tsl/profiler/lib/profiler_factory.h"
 #include "xla/backends/profiler/plugin/plugin_tracer.h"
 #include "xla/backends/profiler/plugin/profiler_c_api.h"
@@ -10,6 +11,8 @@
 #include "xla/pjrt/status_casters.h"
 #include "xla/tsl/profiler/rpc/client/capture_profile.h"
 #include "xla/tsl/profiler/rpc/profiler_server.h"
+
+#include "torch_xla/csrc/runtime/tf_logging.h"
 
 namespace torch_xla {
 namespace runtime {
@@ -76,10 +79,23 @@ absl::Status Trace(
     int num_tracing_attempts,
     const absl::flat_hash_map<std::string, std::variant<int, std::string>>&
         options) {
+  // by 20250815 Upstream CaptureRemoteTrace changed signature of options to
+  // include bool option. For backward compatibility we don't change signature
+  // of Trace, but instead we make an adaptor to adapt the new function
+  // signature.
+  absl::flat_hash_map<std::string, std::variant<bool, int, std::string>>
+      updated_options;
+  for (const auto& item : options) {
+    if (std::holds_alternative<int>(item.second)) {
+      updated_options[item.first] = std::get<int>(item.second);
+    } else {
+      updated_options[item.first] = std::get<std::string>(item.second);
+    }
+  }
   return tsl::profiler::CaptureRemoteTrace(
       service_addr, logdir, /*worker_list=*/"",
       /*include_dataset_ops=*/false, duration_ms, num_tracing_attempts,
-      options);
+      updated_options);
 }
 
 void RegisterProfilerForPlugin(const PJRT_Api* c_api) {
