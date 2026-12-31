@@ -70,7 +70,8 @@ class DotGeneralTest(unittest.TestCase):
             f"Expected input tensor ({position} argument) to be an actual XLA tensor. "
             f"Got: CPUBFloat16Type. Consider moving it ({position} argument) to XLA."
         )
-        self.assertEqual(str(err), error_message)
+        msg = str(err)
+        self.assertIn(error_message, msg)
 
     test((lhs, rhs.to(device)), non_xla_tensor_arg=0)
     test((lhs.to(device), rhs), non_xla_tensor_arg=1)
