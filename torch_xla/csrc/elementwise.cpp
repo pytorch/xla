@@ -260,7 +260,14 @@ std::vector<xla::XlaOp> BuildPreluBackward(xla::XlaOp grad, xla::XlaOp input,
           xla::Select(xla::Gt(input, zero), zero, grad_weight)};
 }
 
-xla::XlaOp BuildSigmoid(xla::XlaOp input) { return xla::Logistic(input); }
+xla::XlaOp BuildSigmoid(xla::XlaOp input) {
+  if (XlaHelpers::TypeOfXlaOp(input) != xla::PrimitiveType::F32) {
+    return xla::Logistic(input);
+  }
+  // For F32, Logistic on TPU is only accurate to about 2e-5.
+  xla::XlaOp one = xla::One(input.builder(), xla::PrimitiveType::F32);
+  return xla::Div(one, one + xla::Exp(xla::Neg(input)));
+}
 
 xla::XlaOp BuildDiv(xla::XlaOp input, xla::XlaOp divisor) {
   // Shape and value promotion.
