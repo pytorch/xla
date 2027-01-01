@@ -790,7 +790,7 @@ torch_xla::XlaOpVector Sigmoid::Lower(LoweringContext* loctx) const {
   if (xla::primitive_util::IsIntegralType(XlaHelpers::TypeOfXlaOp(xla_input))) {
     xla_input = xla::ConvertElementType(xla_input, xla::PrimitiveType::F32);
   }
-  return ReturnOp(xla::Logistic(xla_input), loctx);
+  return ReturnOp(BuildSigmoid(xla_input), loctx);
 }
 
 torch_xla::XlaOpVector Sign::Lower(LoweringContext* loctx) const {

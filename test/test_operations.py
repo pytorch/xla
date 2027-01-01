@@ -1751,6 +1751,12 @@ class TestAtenXlaTensor(test_utils.XlaTestCase):
       assert torch.all(lower_bound >= 0.0)
       assert torch.all(upper_bound <= 1.0)
 
+  def test_sigmoid_float32_accuracy(self):
+    x = torch.linspace(-20, 20, 4001)
+    expected = torch.sigmoid(x.double())
+    actual = torch.sigmoid(x.to(torch_xla.device())).cpu().double()
+    self.assertLess((actual - expected).abs().max().item(), 5e-6)
+
   def test_manual_seed(self):
     device = torch_xla.device()
     torch_xla.manual_seed(12345)
